@@ -1,0 +1,37 @@
+{% liquid
+  assign product_gid = product.admin_graphql_api_id
+  assign endpoint = block.settings.endpoint
+%}
+
+<div
+  class="pfp-faq-root"
+  data-product-gid="{{ product_gid }}"
+  data-shop="{{ shop.permanent_domain }}"
+  data-endpoint="{{ endpoint }}"
+  data-heading="{{ block.settings.heading_text }}"
+  data-heading-alignment="{{ block.settings.heading_alignment }}"
+  data-icon-style="{{ block.settings.icon_style }}"
+  data-allow-multiple="{{ block.settings.allow_multiple_open }}"
+  data-open-first="{{ block.settings.open_first_item }}"
+  data-show-branding="{{ block.settings.show_branding }}"
+></div>
+
+{{ 'faq-block.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'faq-block.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Product FAQ Pro",
+  "target": "section",
+  "templates": ["product"],
+  "settings": [
+    { "type": "text", "id": "endpoint", "label": "FAQ endpoint", "default": "/apps/proxy/faqs" },
+    { "type": "text", "id": "heading_text", "label": "Heading", "default": "Frequently Asked Questions" },
+    { "type": "select", "id": "heading_alignment", "label": "Heading alignment", "options": [{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}], "default": "left" },
+    { "type": "select", "id": "icon_style", "label": "Icon style", "options": [{"value":"chevron","label":"Chevron"},{"value":"plusminus","label":"Plus/Minus"}], "default": "chevron" },
+    { "type": "checkbox", "id": "allow_multiple_open", "label": "Allow multiple open", "default": false },
+    { "type": "checkbox", "id": "open_first_item", "label": "Open first item", "default": false },
+    { "type": "checkbox", "id": "show_branding", "label": "Show branding", "default": true }
+  ]
+}
+{% endschema %}
