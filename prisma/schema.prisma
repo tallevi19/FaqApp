@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum PlanCode {
+  FREE
+  BASIC
+  PRO
+}
+
+enum FAQStatus {
+  DRAFT
+  ACTIVE
+}
+
+model Shop {
+  id                 String             @id @default(cuid())
+  shopDomain         String             @unique
+  displayName        String?
+  installedAt        DateTime           @default(now())
+  uninstalledAt      DateTime?
+  appEnabled         Boolean            @default(true)
+  onboardingComplete Boolean            @default(false)
+  supportEmail       String?
+  preferredSupport   Boolean            @default(false)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  subscription       Subscription?
+  faqItems           FAQItem[]
+  assignments        ProductFAQAssignment[]
+  settings           ShopSettings?
+}
+
+model Subscription {
+  id                    String    @id @default(cuid())
+  shopId                 String    @unique
+  planCode               PlanCode  @default(FREE)
+  status                 String    @default("ACTIVE")
+  shopifySubscriptionGid String?
+  currentPeriodEnd       DateTime?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+}
+
+model FAQItem {
+  id          String    @id @default(cuid())
+  shopId       String
+  question     String
+  answerHtml   String
+  status       FAQStatus @default(DRAFT)
+  sortOrder    Int       @default(0)
+  internalTag  String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  shop         Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  assignments  ProductFAQAssignment[]
+
+  @@index([shopId, status])
+}
+
+model ProductFAQAssignment {
+  id          String   @id @default(cuid())
+  shopId       String
+  faqItemId    String
+  productGid   String?
+  applyToAll   Boolean  @default(false)
+  isActive     Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  shop         Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  faqItem      FAQItem  @relation(fields: [faqItemId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, productGid, isActive])
+  @@index([shopId, applyToAll, isActive])
+  @@unique([shopId, faqItemId, productGid, applyToAll])
+}
+
+model ShopSettings {
+  id                      String   @id @default(cuid())
+  shopId                   String   @unique
+  headingText              String   @default("Frequently Asked Questions")
+  headingAlignment         String   @default("left")
+  textColor                String   @default("#111827")
+  answerColor              String   @default("#374151")
+  backgroundColor          String   @default("#FFFFFF")
+  borderColor              String   @default("#E5E7EB")
+  questionFontSize         Int      @default(16)
+  answerFontSize           Int      @default(15)
+  spacing                  Int      @default(12)
+  cornerRadius             Int      @default(8)
+  iconStyle                String   @default("chevron")
+  allowMultipleOpen        Boolean  @default(false)
+  openFirstItemByDefault   Boolean  @default(false)
+  animationSpeedMs         Int      @default(200)
+  showBranding             Boolean  @default(true)
+  hideWhenEmpty            Boolean  @default(true)
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+}
